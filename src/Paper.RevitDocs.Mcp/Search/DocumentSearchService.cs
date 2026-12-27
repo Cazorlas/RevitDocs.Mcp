@@ -16,17 +16,26 @@ public sealed class DocumentSearchService(DocumentSourceRegistry registry)
             {
                 var values = await source.SearchAsync(query, cancellationToken);
                 if (values.Any(value => value.CacheState == CacheState.CachedStale))
-                    warnings.Add($"Source '{source.SourceId}' could not be reached. Its results come from the local cache and may be outdated or incomplete.");
+                    warnings.Add($"Source '{source.SourceId}' failed. Its results come from the local cache and may be outdated or incomplete.");
                 results.AddRange(codeOnly ? values.Where(value => value.Kind == DocumentKind.Code) : values);
             }
-            catch (Exception exception) when (exception is HttpRequestException or IOException or TimeoutException or TaskCanceledException or InvalidDataException)
+            catch (Exception exception) when (!cancellationToken.IsCancellationRequested
+                && exception is (HttpRequestException or IOException or TimeoutException or TaskCanceledException or InvalidDataException))
             {
                 // A source outage is isolated; other providers and cached/local sources remain usable.
-                // File errors can name local paths, so only their type is reported.
-                var reason = exception is IOException ? exception.GetType().Name : exception.Message;
-                warnings.Add($"Source '{source.SourceId}' failed and has no cached match for this query. Missing results do not mean the API member does not exist. Reason: {reason}");
+                warnings.Add($"Source '{source.SourceId}' failed and has no cached match for this query. Missing results do not mean the API member does not exist. Reason: {Reason(exception)}.");
             }
         }
         return DocumentResultMerger.Merge(results, query) with { Warnings = warnings };
     }
+
+    /// <summary>A fixed phrase: exception text can carry URLs, local paths or provider content.</summary>
+    private static string Reason(Exception exception) => exception switch
+    {
+        HttpRequestException { StatusCode: { } status } => $"HTTP {(int)status}",
+        HttpRequestException => "unreachable",
+        TimeoutException or TaskCanceledException => "timed out",
+        InvalidDataException => "invalid response",
+        _ => "read error"
+    };
 }
