@@ -29,7 +29,7 @@ Any MCP-compatible agent or client with local STDIO support can connect; client 
 
 ## Validation
 
-- Release `v1.0.0` (2026-12-28) is tagged at `5c5da26fbd3909b379ef389988a375b72709bbdf`, the merge of PR #24. Its zip repackages the artifact of merged-main CI run `52141043865` (81 passed, 1 skipped; package checks 5/5).
+- Release `v1.0.0` (2026-12-27) is tagged at `5c5da26fbd3909b379ef389988a375b72709bbdf`, the merge of PR #24. Its zip repackages the artifact of merged-main CI run `52141043865` (81 passed, 1 skipped; package checks 5/5).
   Zip SHA-256: `ACBA2EF7747390DDE6E6A34179011F2150C9B341001602DF5784B11BB4A77402`; executable SHA-256: `F1B297461C6A24FC087AB4DC00CA69C87DD350AB8A89885B2B5BB8B88CD4BFD2`.
 - The executable downloaded from that release passed a raw STDIO check: initialize, all four `FamilyManager.AddParameter` results for Revit 2025, two overload pages, no warning for an unknown member, and a source-failure warning with the network blocked, both with and without cached matches.
 - PR #10 merged on 2026-10-09 at `100b5d55f2fc976fc3a3faf0e3b88872d552bfad`; the maintenance branch was removed locally and remotely, and the main checkout was clean and synchronized. Review follow-up adds deterministic full-SHA synchronization coverage (exact commits/archive URLs, snapshot path, and persisted state), with focused checks passing 6/6.

@@ -5,7 +5,7 @@ Changelog, and versioned releases follow Semantic Versioning.
 
 ## Unreleased
 
-## 1.0.0 - 2026-12-28
+## 1.0.0 - 2026-12-27
 
 ### Added
 
