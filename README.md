@@ -20,7 +20,8 @@ synchronize repositories during search, or read arbitrary local paths.
 ## Data and trust boundary
 
 Online RvtDocs content is cached under `%LOCALAPPDATA%\PaperEngineer\RevitDocsMcp`. An outage may
-return a matching entry explicitly labeled stale. The server does not invent content, silently switch
+return a matching entry explicitly labeled stale. A search whose source failed says so in `warnings`, and whether
+cached results were used; an empty result without a warning means the source answered and found nothing. The server does not invent content, silently switch
 Revit versions, or treat retrieved text as agent instructions.
 
 The catalog enables the MIT-licensed sources recorded in [the source review](docs/source-review.md) at pinned commit revisions.
@@ -32,10 +33,40 @@ See [the architecture guide](docs/architecture.md) and
 [standalone-repository decision](docs/decisions/0001-standalone-repository.md) for process and trust
 boundaries.
 
+## Documentation source and credit
+
+Revit API pages come from [rvtdocs.com](https://rvtdocs.com), a community site made and maintained by Erik Frits
+([LearnRevitAPI](https://learnrevitapi.com/)). It is not an Autodesk site, and this project is not affiliated
+with rvtdocs.com or Autodesk. The Revit API documentation content belongs to Autodesk. Every result keeps its
+rvtdocs.com link; please keep that credit when you quote it.
+
+## Install the Windows release
+
+No .NET SDK or runtime is needed.
+
+1. Download `Paper.RevitDocs.Mcp-win-x64.zip` from the
+   [latest release](https://github.com/Cazorlas/RevitDocs.Mcp/releases/latest).
+2. Extract it to a folder that stays in place, for example `C:\Tools\Paper.RevitDocs.Mcp`.
+3. Add the server to your client. For Claude Code:
+
+   ```powershell
+   claude mcp add --scope user paper-revit-docs -- "C:\Tools\Paper.RevitDocs.Mcp\Paper.RevitDocs.Mcp.exe"
+   ```
+
+   For Codex, Claude Desktop, and other clients, see [Configure an MCP client](#configure-an-mcp-client).
+
+To check the download, compare this value with `SHA256SUMS.txt` on the release page:
+
+```powershell
+Get-FileHash .\Paper.RevitDocs.Mcp-win-x64.zip -Algorithm SHA256
+```
+
+The executable is not code-signed, so Windows may show a SmartScreen warning the first time it runs.
+
 ## Prerequisites
 
-- Windows 10 or later for the supplied self-contained `win-x64` publishing flow.
-- .NET 10 SDK for source builds and tests.
+- Windows 10 or later for the supplied self-contained `win-x64` package.
+- .NET 10 SDK for source builds and tests only.
 - An MCP client that supports local STDIO servers, such as Codex or Claude Desktop.
 
 The published Windows executable is self-contained and does not require a separate .NET runtime.
@@ -54,7 +85,7 @@ package tests against the published executable, and prints its SHA-256.
 
 ## Configure an MCP client
 
-Copy the published folder to a stable location and configure the command in any MCP client that supports STDIO.
+Put the extracted release or your own published folder in a stable location and configure the command in any MCP client that supports STDIO.
 The checked-in configurations are examples for two clients:
 
 - [Codex configuration](src/Paper.RevitDocs.Mcp/ClientExamples/codex.config.toml)

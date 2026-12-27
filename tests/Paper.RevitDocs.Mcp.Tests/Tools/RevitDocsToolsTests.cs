@@ -18,6 +18,19 @@ public sealed class RevitDocsToolsTests
         var response = await tools.SearchAsync("Wall", 2024, null, "auto", 10, null, default);
 
         Assert.That(response.Results.Select(result => result.ResultId), Is.EqualTo(new[] { "fake:wall" }));
+        Assert.That(response.Warnings, Has.Count.EqualTo(1));
+        Assert.That(response.Warnings.Single(), Does.Contain("broken").And.Contain("unreachable"));
+        Assert.That(response.Warnings.Single(), Does.Not.Contain("offline"), "Raw exception text stays out of tool results.");
+    }
+
+    [Test]
+    public void Search_CancelledByTheCaller_IsNotReportedAsASourceFailure()
+    {
+        var registry = new DocumentSourceRegistry([new CancelledSource()]);
+        var service = new DocumentSearchService(registry);
+
+        Assert.That(async () => await service.SearchAsync(new DocumentSearchQuery("Wall"), false, new CancellationToken(true)),
+            Throws.InstanceOf<OperationCanceledException>());
     }
 
     [Test]
@@ -86,6 +99,14 @@ public sealed class RevitDocsToolsTests
                 2024, "1", CacheState.Live, DateTimeOffset.UtcNow));
         public Task<DocumentSourceStatus> GetStatusAsync(CancellationToken token) => Task.FromResult(
             new DocumentSourceStatus(SourceId, "Fake", true, true, "ready", "1", null, "test", "MIT", null));
+    }
+
+    private sealed class CancelledSource : IDocumentSearchSource
+    {
+        public string SourceId => "cancelled";
+        public Task<IReadOnlyList<DocumentReference>> SearchAsync(DocumentSearchQuery query, CancellationToken token) =>
+            Task.FromCanceled<IReadOnlyList<DocumentReference>>(token);
+        public Task<DocumentSourceStatus> GetStatusAsync(CancellationToken token) => throw new NotSupportedException();
     }
 
     private sealed class ThrowingSource : IDocumentSearchSource

@@ -1,0 +1,53 @@
+{
+  "results": [
+    {
+      "page_id": "fb4f8475-440f-6454-768f-777388a7fdd4",
+      "year_version": "2025",
+      "title": "FamilyManager.AddParameter Method",
+      "type": "Method",
+      "namespace": "Autodesk.Revit.DB",
+      "headline_main": "FamilyManager.AddParameter",
+      "declaring_type": "FamilyManager",
+      "description": "Add a new parameter to the family.",
+      "is_obsolete": false,
+      "url": "/2025/Autodesk.Revit.DB.FamilyManager.AddParameter"
+    },
+    {
+      "page_id": "bff507b1-caa3-bf4c-f7f1-c56cade391f8",
+      "year_version": "2025",
+      "title": "FamilyManager.AddParameter(ExternalDefinition, ForgeTypeId, Boolean) Method",
+      "type": "Method",
+      "namespace": "Autodesk.Revit.DB",
+      "headline_main": "FamilyManager.AddParameter",
+      "declaring_type": "FamilyManager",
+      "description": "Add a new shared parameter to the family.",
+      "is_obsolete": false,
+      "url": "/2025/Autodesk.Revit.DB.FamilyManager.AddParameter(ExternalDefinition,ForgeTypeId,Boolean)"
+    },
+    {
+      "page_id": "8425ca9a-9db2-d06a-7540-bc8e686a7566",
+      "year_version": "2025",
+      "title": "FamilyManager.AddParameter(String, ForgeTypeId, Category, Boolean) Method",
+      "type": "Method",
+      "namespace": "Autodesk.Revit.DB",
+      "headline_main": "FamilyManager.AddParameter",
+      "declaring_type": "FamilyManager",
+      "description": "Add a new family type parameter to control the type of a nested family within another family.",
+      "is_obsolete": false,
+      "url": "/2025/Autodesk.Revit.DB.FamilyManager.AddParameter(String,ForgeTypeId,Category,Boolean)"
+    },
+    {
+      "page_id": "3ac89d60-4b71-694f-002f-125d2e6565fc",
+      "year_version": "2025",
+      "title": "FamilyManager.AddParameter(String, ForgeTypeId, ForgeTypeId, Boolean) Method",
+      "type": "Method",
+      "namespace": "Autodesk.Revit.DB",
+      "headline_main": "FamilyManager.AddParameter",
+      "declaring_type": "FamilyManager",
+      "description": "Add a new family parameter with a given name.",
+      "is_obsolete": false,
+      "url": "/2025/Autodesk.Revit.DB.FamilyManager.AddParameter(String,ForgeTypeId,ForgeTypeId,Boolean)"
+    }
+  ],
+  "total": 4
+}

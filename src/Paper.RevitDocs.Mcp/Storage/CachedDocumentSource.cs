@@ -30,8 +30,11 @@ public sealed class CachedDocumentSource(
         {
             var cached = await store.SearchAsync(query, cancellationToken);
             RecordFailure(exception.Message);
-            return cached.Results.Where(result => result.SourceId.Equals(SourceId, StringComparison.OrdinalIgnoreCase))
+            var results = cached.Results.Where(result => result.SourceId.Equals(SourceId, StringComparison.OrdinalIgnoreCase))
                 .Select(result => result with { CacheState = CacheState.CachedStale }).ToArray();
+            // Nothing cached: let the caller see the outage instead of an empty list that reads as "no such member".
+            if (results.Length == 0) throw;
+            return results;
         }
     }
 

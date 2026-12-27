@@ -6,7 +6,7 @@ Search results retain source URL, revision when known, attribution, and license 
 
 Online documentation sources:
 
-- RvtDocs: https://rvtdocs.com
+- RvtDocs: https://rvtdocs.com, a community site made by Erik Frits. It is not an Autodesk site; the Revit API documentation content belongs to Autodesk.
 
 The Building Coder Samples, Nice3point Revit Toolkit, and ricaun RevitTest are enabled at reviewed commits in the catalog.
 Synchronization remains an explicit CLI action.
