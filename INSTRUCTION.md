@@ -29,6 +29,9 @@ Any MCP-compatible agent or client with local STDIO support can connect; client 
 
 ## Validation
 
+- Release `v1.0.0` (2026-12-27) is tagged at `5c5da26fbd3909b379ef389988a375b72709bbdf`, the merge of PR #24. Its zip repackages the artifact of merged-main CI run `52141043865` (81 passed, 1 skipped; package checks 5/5).
+  Zip SHA-256: `ACBA2EF7747390DDE6E6A34179011F2150C9B341001602DF5784B11BB4A77402`; executable SHA-256: `F1B297461C6A24FC087AB4DC00CA69C87DD350AB8A89885B2B5BB8B88CD4BFD2`.
+- The executable downloaded from that release passed a raw STDIO check: initialize, all four `FamilyManager.AddParameter` results for Revit 2025, two overload pages, no warning for an unknown member, and a source-failure warning with the network blocked, both with and without cached matches.
 - PR #10 merged on 2026-10-09 at `100b5d55f2fc976fc3a3faf0e3b88872d552bfad`; the maintenance branch was removed locally and remotely, and the main checkout was clean and synchronized. Review follow-up adds deterministic full-SHA synchronization coverage (exact commits/archive URLs, snapshot path, and persisted state), with focused checks passing 6/6.
 - Merged-main CI run `37934538315` passed `scripts/verify.ps1` (67 passed, 1 skipped; 0 build warnings/errors; no vulnerable product packages) and `scripts/publish.ps1` (5/5 protocol/package checks). The Windows artifact is available on that run; executable SHA-256: `16A9C32CD996B4CB1525526476AF8A20BF779D609D6A1AFF73B9BC305381CA3C`. CI can execute the two symlink checks skipped on the local host.
 - Final local `scripts/verify.ps1` after review follow-up: 65 passed, 3 skipped, 0 failed; Release build 0 warnings/errors; no vulnerable product packages reported.
@@ -81,6 +84,7 @@ Do not update it without changing and freshly compiling the affected tests.
 
 ## Known gaps
 
+- A search without a Revit year fails as a whole when one year's request fails; the warning does not name the year.
 - Claude Desktop visible-UI interoperability remains unverified: the client opens, but Windows rejected keyboard control with `window_not_focused` even after a restore request.
   Both the normal roaming configuration and the Microsoft Store package's redirected roaming configuration were backed up, and `paper-revit-docs` was added pointing to the verified .NET 10 package; existing RevGen entries were preserved.
   The first user restart used the Store configuration before this correction; a further full client restart and foreground UI smoke test remain required.
