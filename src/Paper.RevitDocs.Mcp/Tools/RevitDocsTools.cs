@@ -68,7 +68,7 @@ public sealed class RevitDocsTools(
             throw new ArgumentException("queryMode must be auto, symbol, or text.", nameof(queryMode));
         var page = await search.SearchAsync(new DocumentSearchQuery(query.Trim(), version, sources,
             mode, limit, cursor, language), codeOnly, cancellationToken);
-        return new SearchToolResponse(page.Results, page.NextCursor, []);
+        return new SearchToolResponse(page.Results, page.NextCursor, page.Warnings ?? []);
     }
 }
 

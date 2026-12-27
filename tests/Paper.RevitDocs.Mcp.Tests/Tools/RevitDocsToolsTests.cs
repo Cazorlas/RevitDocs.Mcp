@@ -18,6 +18,8 @@ public sealed class RevitDocsToolsTests
         var response = await tools.SearchAsync("Wall", 2024, null, "auto", 10, null, default);
 
         Assert.That(response.Results.Select(result => result.ResultId), Is.EqualTo(new[] { "fake:wall" }));
+        Assert.That(response.Warnings, Has.Count.EqualTo(1));
+        Assert.That(response.Warnings.Single(), Does.Contain("broken").And.Contain("offline"));
     }
 
     [Test]

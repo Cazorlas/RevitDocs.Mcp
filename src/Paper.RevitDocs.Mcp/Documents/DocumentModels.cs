@@ -61,7 +61,8 @@ public sealed record DocumentSearchQuery(
 
 public sealed record DocumentSearchPage(
     IReadOnlyList<DocumentReference> Results,
-    string? NextCursor);
+    string? NextCursor,
+    IReadOnlyList<string>? Warnings = null);
 
 public sealed record DocumentSourceStatus(
     string SourceId,

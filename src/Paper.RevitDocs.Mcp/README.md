@@ -10,17 +10,19 @@ Any agent or client that supports MCP over local STDIO can connect; the server i
 - `revit_code_search`: searches enabled reviewed local repository snapshots; it never downloads during a search.
 - `revit_docs_sources`: reports readiness, revision, attribution, license, and setup guidance.
 
-Online RvtDocs results are cached under `%LOCALAPPDATA%\PaperEngineer\RevitDocsMcp`. If the endpoint is unavailable, matching cached results are returned as `CachedStale`; the server never invents replacement content.
+Online RvtDocs results are cached under `%LOCALAPPDATA%\PaperEngineer\RevitDocsMcp`. If the endpoint is unavailable, matching cached results are returned as `CachedStale` and the search `warnings` name the failed source; the server never invents replacement content.
+
+RvtDocs ([rvtdocs.com](https://rvtdocs.com)) is a community site made by Erik Frits. It is not an Autodesk site, and this project is not affiliated with either.
 
 ## Client setup
 
-Publish first:
+Download the packaged executable from the [latest release](https://github.com/Cazorlas/RevitDocs.Mcp/releases/latest), or publish it yourself:
 
 ```powershell
 dotnet publish Paper.RevitDocs.Mcp.csproj -c Release -r win-x64 --self-contained true
 ```
 
-Copy the published folder to a stable location, then adapt the examples in `ClientExamples`. MCP uses STDIO: do not run the executable in a terminal and expect an interactive UI.
+Copy the extracted or published folder to a stable location, then adapt the examples in `ClientExamples`. MCP uses STDIO: do not run the executable in a terminal and expect an interactive UI.
 
 For Paper documentation, set `PAPER_REVIT_DOCS_ROOT` to the repository root. `Configuration/paper-docs.allowlist.json` is the authoritative include/exclude policy. Agent rules, progress/spec files, build outputs, symlink escapes, paths outside that root, and content containing credential/private-key or developer-profile patterns remain denied even if a result ID is forged.
 

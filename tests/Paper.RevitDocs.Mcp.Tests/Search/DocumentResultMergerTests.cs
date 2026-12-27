@@ -45,6 +45,32 @@ public sealed class DocumentResultMergerTests
     }
 
     [Test]
+    public void SameOverloadFromTwoSources_StillMerges()
+    {
+        var results = new[]
+        {
+            Reference("rvt", "Wall.Create", 2024, DocumentKind.Api, 5, "rvtdocs") with { Title = "Wall.Create(Document, Curve) Method" },
+            Reference("api", "Wall.Create", 2024, DocumentKind.Api, 5, "revitapidocs") with { Title = "Wall.Create(Document,Curve) Method" }
+        };
+
+        var page = DocumentResultMerger.Merge(results, new DocumentSearchQuery("Wall.Create", 2024));
+
+        Assert.That(page.Results.Single().SupportingSources.Select(source => source.SourceId),
+            Is.EquivalentTo(new[] { "rvtdocs", "revitapidocs" }));
+    }
+
+    [Test]
+    public void SymbolMode_DoesNotMatchAParameterType()
+    {
+        var overload = Reference("create", "Wall.Create", 2024, DocumentKind.Api, 1) with { Title = "Wall.Create(Document, Curve) Method" };
+
+        var page = DocumentResultMerger.Merge([overload],
+            new DocumentSearchQuery("Curve", QueryMode: DocumentQueryMode.Symbol));
+
+        Assert.That(page.Results, Is.Empty);
+    }
+
+    [Test]
     public void UnknownVersion_RemainsUnknown()
     {
         var result = Reference("unknown", "Wall", null, DocumentKind.Api, 1);
