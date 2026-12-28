@@ -74,7 +74,7 @@ jobs:
           if ([string]::IsNullOrWhiteSpace($env:NUGET_API_KEY)) {
             throw 'NuGet/login did not return NUGET_API_KEY.'
           }
-          $packages = @(Get-ChildItem -Path 'artifacts\packages-*' -Filter '*.nupkg')
+          $packages = @(Get-ChildItem -Path 'artifacts\packages-*\*.nupkg' -File)
           if ($packages.Count -ne 1) {
             throw "Expected exactly one .nupkg under artifacts\packages-*, found $($packages.Count)."
           }
