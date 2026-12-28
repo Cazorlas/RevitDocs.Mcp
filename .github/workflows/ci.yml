@@ -29,6 +29,10 @@ jobs:
         shell: powershell
         run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1
 
+      - name: Run scripts/check-tool-package.ps1
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-tool-package.ps1
+
   package:
     name: Publish and check win-x64 package
     needs: verify

@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><title>RevitDocs.Mcp progress</title>
 <style>body{font:16px system-ui;max-width:960px;margin:40px auto;padding:0 20px;color:#17232d}table{border-collapse:collapse;width:100%}td,th{padding:12px;text-align:left;border-bottom:1px solid #ddd}th{background:#eef3f7}</style>
+<h1>1.0.1: NuGet tool package and MCP Registry listing</h1>
+<p>2026-12-28. Packaging only; tools, search and the self-contained Windows build are unchanged. Nothing is published yet.</p>
+<table><tr><th>Step</th><th>Evidence</th></tr>
+<tr><td>Package</td><td>Done. <code>scripts/check-tool-package.ps1</code> packs one portable tool, installs it in a temporary folder and passes 4/4 protocol tests; a wrong version is rejected. <code>server.json</code> passes the registry schema.</td></tr>
+<tr><td>Windows build</td><td>Done. <code>scripts/publish.ps1</code>: 79 passed, 3 skipped; 5/5 protocol/package checks.</td></tr>
+<tr><td>Release</td><td>To do: merge after CI, nuget.org Trusted Publishing policy, tag v1.0.1, then install from nuget.org and read the registry entry. The v1.0.0 GitHub release stays the latest one.</td></tr></table>
 <h1>Maintenance verification</h1>
 <p>2026-10-09. <a href="https://github.com/Cazorlas/RevitDocs.Mcp/pull/10">PR #10</a> merged at commit 100b5d5. The maintenance branch was removed locally and remotely; the main checkout was clean and synchronized. This board is excluded from the executable package and the documentation MCP's readable content.</p>
 <table><tr><th>Change</th><th>Evidence</th></tr>

@@ -7,7 +7,8 @@ Claude Code GitHub automation follow the same procedures; [AGENTS.md](../AGENTS.
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| `.github/workflows/ci.yml` | Push to `main`, every pull request | Runs `scripts/verify.ps1` on Windows. On `main` it also runs `scripts/publish.ps1` and uploads the `win-x64` package. |
+| `.github/workflows/ci.yml` | Push to `main`, every pull request | Runs `scripts/verify.ps1` and `scripts/check-tool-package.ps1` on Windows. On `main` it also runs `scripts/publish.ps1` and uploads the `win-x64` package. |
+| `.github/workflows/publish.yml` | Push of tag `vX.Y.Z` | Runs `scripts/verify.ps1` and `scripts/check-tool-package.ps1` for the tag version, pushes the NuGet tool package via Trusted Publishing, polls nuget.org for the indexed README, and publishes `.mcp/server.json` to the Official MCP Registry. Does not create or edit a GitHub Release. |
 | `.github/workflows/maintenance.yml` | Mondays 02:00 UTC, or manually | Checks for a Revit release newer than `RevitVersions.Maximum` and runs the live rvtdocs.com smoke tests. A finding opens a `maintenance` issue; when Claude is configured, Claude works the issue and opens a pull request. |
 | `.github/workflows/claude-code-review.yml` | Every same-repository, non-Dependabot pull request | Claude reviews the diff and posts inline comments. |
 | `.github/workflows/claude.yml` | `@claude` from an owner, member, or collaborator | Claude Code investigates, changes code, and opens or updates a pull request. |
@@ -98,3 +99,24 @@ Autodesk SDK content remains disabled pending resolution of the per-file distrib
 
 `main` CI uploads a verified `win-x64` package as a workflow artifact. Record the package SHA-256 and
 the evidence in `INSTRUCTION.md` when a package is promoted to a release.
+
+### NuGet and Official MCP Registry releases
+
+One-time setup on nuget.org: configure a Trusted Publishing policy for user `Cazorlas` bound to
+repository owner `Cazorlas`, repository `RevitDocs.Mcp`, and workflow `publish.yml`. No long-lived
+NuGet API key secret is stored in GitHub Actions; `NuGet/login@v1` exchanges a short-lived GitHub
+OIDC token.
+
+To release version `X.Y.Z`:
+
+1. Bump the version in `src/Paper.RevitDocs.Mcp/Paper.RevitDocs.Mcp.csproj` (`<Version>`) and in
+   both `version` fields of `src/Paper.RevitDocs.Mcp/.mcp/server.json` (top-level `version` and
+   `packages[0].version`), and update `CHANGELOG.md`.
+2. Open a pull request, wait for Windows CI (`scripts/verify.ps1` and
+   `scripts/check-tool-package.ps1`) to pass, and merge it into `main`.
+3. Push tag `vX.Y.Z` pointing to the merged commit on `main`. That triggers
+   `.github/workflows/publish.yml`, which verifies and pushes the NuGet package and then publishes
+   `src/Paper.RevitDocs.Mcp/.mcp/server.json` to the Official MCP Registry.
+
+Pushing a tag alone does not create, edit, or upload assets to a GitHub Release; GitHub Releases
+remain a separate maintainer action.
