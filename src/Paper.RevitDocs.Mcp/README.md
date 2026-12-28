@@ -1,7 +1,29 @@
+<!-- mcp-name: io.github.Cazorlas/revitdocs-mcp -->
+
 # Paper Revit Docs MCP
 
 Local, read-only STDIO MCP server for Revit API documentation, reviewed public code sources, and explicitly allowlisted Paper user documentation. It runs as a separate `.NET 10` process and never loads into `Revit.exe`.
 Any agent or client that supports MCP over local STDIO can connect; the server is independent of the AI provider.
+
+## Install from NuGet
+
+Requires the .NET 10 SDK.
+
+```powershell
+dotnet tool install --global Paper.RevitDocs.Mcp
+```
+
+Configure in Claude Code:
+
+```powershell
+claude mcp add --scope user paper-revit-docs -- Paper.RevitDocs.Mcp
+```
+
+Or run one-shot without a global install:
+
+```powershell
+dnx Paper.RevitDocs.Mcp --yes
+```
 
 ## Tools
 

@@ -1,0 +1,159 @@
+name: Publish NuGet and MCP Registry
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  nuget:
+    name: Pack, verify, and push to NuGet.org
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Require a commit that is merged into main
+        shell: bash
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "$GITHUB_REF_NAME points at $GITHUB_SHA, which is not on main." >&2
+            exit 1
+          fi
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Resolve tag version
+        id: version
+        shell: powershell
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:REF_NAME -notmatch '^v([0-9]+\.[0-9]+\.[0-9]+)$') {
+            throw "Tag '$env:REF_NAME' does not match vX.Y.Z."
+          }
+          "version=$($Matches[1])" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding ascii -Append
+
+      - name: Run scripts/verify.ps1
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1
+
+      - name: Pack and verify NuGet tool package
+        shell: powershell
+        env:
+          EXPECTED_VERSION: ${{ steps.version.outputs.version }}
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-tool-package.ps1 -ExpectedVersion $env:EXPECTED_VERSION
+
+      - name: Sign in to NuGet.org
+        id: nuget_login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        with:
+          user: Cazorlas
+
+      - name: Push package to NuGet.org
+        shell: powershell
+        env:
+          NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ([string]::IsNullOrWhiteSpace($env:NUGET_API_KEY)) {
+            throw 'NuGet/login did not return NUGET_API_KEY.'
+          }
+          $packages = @(Get-ChildItem -Path 'artifacts\packages-*' -Filter '*.nupkg')
+          if ($packages.Count -ne 1) {
+            throw "Expected exactly one .nupkg under artifacts\packages-*, found $($packages.Count)."
+          }
+          & dotnet nuget push $packages[0].FullName --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  registry:
+    name: Publish to Official MCP Registry
+    needs: nuget
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Require a commit that is merged into main
+        shell: bash
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "$GITHUB_REF_NAME points at $GITHUB_SHA, which is not on main." >&2
+            exit 1
+          fi
+
+      - name: Wait for NuGet package README to be indexed
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$REF_NAME" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Tag '$REF_NAME' does not match vX.Y.Z." >&2
+            exit 1
+          fi
+          version="${BASH_REMATCH[1]}"
+          url="https://api.nuget.org/v3-flatcontainer/paper.revitdocs.mcp/${version}/readme"
+          deadline=$(( $(date +%s) + 1800 ))
+          while true; do
+            if readme=$(curl -fsS --compressed --max-time 15 "$url" 2>/dev/null) && grep -Fq 'mcp-name: io.github.Cazorlas/revitdocs-mcp' <<< "$readme"; then
+              echo "NuGet README is live at $url"
+              break
+            fi
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "Timed out waiting 30 minutes for $url" >&2
+              exit 1
+            fi
+            echo "Waiting for $url ..."
+            sleep 30
+          done
+
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download, verify, and extract mcp-publisher
+        env:
+          PUBLISHER_VERSION: v1.8.45
+        run: |
+          set -euo pipefail
+          workdir="$RUNNER_TEMP/mcp-publisher"
+          mkdir -p "$workdir"
+          cd "$workdir"
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${PUBLISHER_VERSION}"
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          bundle="${archive}.sigstore.json"
+          curl -fsSL --retry 3 -o "$archive" "${base}/${archive}"
+          curl -fsSL --retry 3 -o "$bundle" "${base}/${bundle}"
+          cosign verify-blob \
+            --bundle "$bundle" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar -xzf "$archive" mcp-publisher
+          chmod +x mcp-publisher
+
+      - name: Publish server.json to Official MCP Registry
+        working-directory: src/Paper.RevitDocs.Mcp/.mcp
+        run: |
+          set -euo pipefail
+          publisher="$RUNNER_TEMP/mcp-publisher/mcp-publisher"
+          "$publisher" login github-oidc
+          "$publisher" publish

@@ -5,6 +5,16 @@ Changelog, and versioned releases follow Semantic Versioning.
 
 ## Unreleased
 
+## 1.0.1
+
+### Changed
+
+- Packaging only: adds portable .NET tool NuGet packaging (`Paper.RevitDocs.Mcp`), `.mcp/server.json`
+  metadata for the Official MCP Registry, package verification (`scripts/check-tool-package.ps1`),
+  and a tag-driven NuGet and MCP Registry publish workflow (`.github/workflows/publish.yml`).
+- MCP tool names, search behavior, assembly name, and self-contained `win-x64` publishing are
+  unchanged.
+
 ## 1.0.0 - 2026-12-27
 
 ### Added
