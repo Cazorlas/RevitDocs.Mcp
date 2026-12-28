@@ -2,11 +2,11 @@
 <html lang="en"><meta charset="utf-8"><title>RevitDocs.Mcp progress</title>
 <style>body{font:16px system-ui;max-width:960px;margin:40px auto;padding:0 20px;color:#17232d}table{border-collapse:collapse;width:100%}td,th{padding:12px;text-align:left;border-bottom:1px solid #ddd}th{background:#eef3f7}</style>
 <h1>1.0.1: NuGet tool package and MCP Registry listing</h1>
-<p>2026-12-28. Packaging only; tools, search and the self-contained Windows build are unchanged. Nothing is published yet.</p>
+<p>2026-12-28. Packaging only; tools, search and the self-contained Windows build are unchanged. Published on NuGet and the Official MCP Registry.</p>
 <table><tr><th>Step</th><th>Evidence</th></tr>
 <tr><td>Package</td><td>Done. <code>scripts/check-tool-package.ps1</code> packs one portable tool, installs it in a temporary folder and passes 4/4 protocol tests; a wrong version is rejected. <code>server.json</code> passes the registry schema.</td></tr>
 <tr><td>Windows build</td><td>Done. <code>scripts/publish.ps1</code>: 79 passed, 3 skipped; 5/5 protocol/package checks.</td></tr>
-<tr><td>Release</td><td>To do: merge after CI, nuget.org Trusted Publishing policy, tag v1.0.1, then install from nuget.org and read the registry entry. The v1.0.0 GitHub release stays the latest one.</td></tr></table>
+<tr><td>Release</td><td>Done. <a href="https://github.com/Cazorlas/RevitDocs.Mcp/actions/runs/52263406042">Publish run passed</a>. Version 1.0.1 installed from nuget.org, listed its 4 tools and answered one live search; the registry entry is active and latest. The v1.0.0 GitHub release stays the latest one.</td></tr></table>
 <h1>Maintenance verification</h1>
 <p>2026-10-09. <a href="https://github.com/Cazorlas/RevitDocs.Mcp/pull/10">PR #10</a> merged at commit 100b5d5. The maintenance branch was removed locally and remotely; the main checkout was clean and synchronized. This board is excluded from the executable package and the documentation MCP's readable content.</p>
 <table><tr><th>Change</th><th>Evidence</th></tr>
@@ -20,7 +20,7 @@
 <h2>Project license: MIT</h2>
 <p>Project license and attribution references use MIT; third-party licenses remain independent. License regression captured 2 failing checks before implementation; metadata passed afterward. The verified Windows package passed 5/5 protocol/package checks, with LICENSE and NOTICE matching repository files.</p>
 <h2>Repository description and client documentation</h2>
-<p>The server is independent of the AI provider and supports compatible local STDIO clients. README documents configuration examples, shared MCP Registry distribution, client plugin packaging, and requirements for remote connections. No registry listing or hosted HTTP transport is claimed.</p>
+<p>The server is independent of the AI provider and supports compatible local STDIO clients. README documents configuration examples, shared MCP Registry distribution, client plugin packaging, and requirements for remote connections. No hosted HTTP transport is claimed.</p>
 <h2>Earlier maintenance baseline</h2>
 <p>The baseline before the review's extra synchronizer case passed 64 tests with 3 skipped. Final quality-gate results appear above. Supporting evidence is maintained in INSTRUCTION.md and docs/source-review.md.</p>
 </html>
