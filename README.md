@@ -63,10 +63,22 @@ Get-FileHash .\Paper.RevitDocs.Mcp-win-x64.zip -Algorithm SHA256
 
 The executable is not code-signed, so Windows may show a SmartScreen warning the first time it runs.
 
+## Install from NuGet
+
+Requires the .NET 10 SDK. The [NuGet package](https://www.nuget.org/packages/Paper.RevitDocs.Mcp) installs the
+`Paper.RevitDocs.Mcp` command:
+
+```powershell
+dotnet tool install --global Paper.RevitDocs.Mcp
+claude mcp add --scope user paper-revit-docs -- Paper.RevitDocs.Mcp
+```
+
+The server is listed in the Official MCP Registry as `io.github.Cazorlas/revitdocs-mcp`.
+
 ## Prerequisites
 
 - Windows 10 or later for the supplied self-contained `win-x64` package.
-- .NET 10 SDK for source builds and tests only.
+- .NET 10 SDK for the NuGet tool, source builds, and tests only.
 - An MCP client that supports local STDIO servers, such as Codex or Claude Desktop.
 
 The published Windows executable is self-contained and does not require a separate .NET runtime.
@@ -102,7 +114,7 @@ The current release provides local STDIO only; it contains no HTTP endpoint, hos
 | Client or distribution route | Current support | Required next step |
 | --- | --- | --- |
 | Codex and Claude Desktop local configuration | STDIO configuration examples are included; Claude Desktop visible-UI validation remains pending. | Configure the executable and verify sources, search, and read in the client. |
-| Official MCP Registry | No NuGet package or registry listing is published. | Package and publish the local server on NuGet, then register its `server.json` for client discovery. |
+| Official MCP Registry | Listed as `io.github.Cazorlas/revitdocs-mcp`, backed by the NuGet package. | Install the NuGet tool and configure its command in the client. |
 | Codex plugin or repository marketplace | No distributable plugin is packaged. | Bundle the MCP configuration and any user workflow skills in a plugin package. |
 | ChatGPT custom MCP connection | The local executable cannot be entered as a remote MCP URL. | Provide a reachable HTTPS MCP endpoint and test the connection in ChatGPT. |
 | Claude web custom connector | Requires a remote MCP server. | Provide a cloud-reachable MCP endpoint and add it in Connectors settings. |
